@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Advanced Joke Generator</title>
+<style>
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    background-size: 600% 600%;
+    animation: gradientShift 15s ease infinite;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    color: #fff;
+  }
+
+  @keyframes gradientShift {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+  }
+
+  /* Themes - define classes for different background styles */
+  body.theme-default {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  }
+
+  body.theme-dark {
+    background: #111;
+  }
+
+  body.theme-light {
+    background: linear-gradient(135deg, #ece9e6, #ffffff);
+    color: #000;
+  }
+
+  body.theme-neon {
+    background: linear-gradient(135deg, #0ff, #f0f, #ff0);
+  }
+
+  h1 {
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    margin-bottom: 10px;
+  }
+
+  #jokes-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .joke-box {
+    max-width: 300px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .joke-text {
+    margin-bottom: 10px;
+    font-size: 1em;
+    text-align: center;
+  }
+
+  .buttons-group {
+    display: flex;
+    gap: 8px;
+    margin-top: 5px;
+  }
+
+  button {
+    padding: 8px 14px;
+    font-size: 0.9em;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: background-color 0.3s, transform 0.2s;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+  }
+
+  #controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  input[type="text"] {
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    width: 250px;
+  }
+
+  /* Theme Selector Buttons */
+  #theme-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .theme-btn {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  /* Theme button colors */
+  .default { background-color: #3498db; color: #fff; }
+  .dark { background-color: #222; color: #fff; }
+  .light { background-color: #ddd; color: #000; }
+  .neon { background-color: #0ff; color: #000; }
+
+  /* Favorite and unfavorite buttons */
+  .favorite-btn {
+    font-size: 1.2em;
+    background: none;
+    border: none;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .unfavorite-btn {
+    background-color: #ff4d4d;
+    color: #fff;
+    border: none;
+    border-radius: 15px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 0.9em;
+    margin-left: 8px;
+    transition: background-color 0.3s;
+  }
+  .unfavorite-btn:hover {
+    background-color: #cc3a3a;
+  }
+
+  /* Favorite list styling */
+  .favorite-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body class="theme-default">
+
+<h1>Advanced Joke Generator</h1>
+
+<!-- Theme selection buttons -->
+<div id="theme-selector">
+  <button class="theme-btn default" onclick="setTheme('default')">Default</button>
+  <button class="theme-btn dark" onclick="setTheme('dark')">Dark</button>
+  <button class="theme-btn light" onclick="setTheme('light')">Light</button>
+  <button class="theme-btn neon" onclick="setTheme('neon')">Neon</button>
+</div>
+
+<div id="controls">
+  <button onclick="generateJokes()">Show Multiple Jokes</button>
+  <button onclick="generateSingleJoke()">Tell a Random Joke</button>
+</div>
+
+<div id="add-joke">
+  <input type="text" id="newJokeInput" placeholder="Add your own joke" />
+  <button onclick="addCustomJoke()">Add Joke</button>
+</div>
+
+<h2>Joke of the Day</h2>
+<div id="joke-of-the-day" style="margin-bottom:20px; padding:10px; background: rgba(255,255,255,0.2); border-radius:10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); max-width:600px; width:100%;"></div>
+
+<h2>Your Favorites</h2>
+<div id="favorites" style="margin-bottom: 20px; max-width: 600px; width: 100%; overflow-x: auto;">
+  <ul id="favorites-list" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px;"></ul>
+</div>
+
+<h2>Jokes</h2>
+<div id="jokes-container"></div>
+
+<script>
+  // Sample jokes
+  let jokes = [
+    "Why don't scientists trust atoms? Because they make up everything!",
+    "Why did the scarecrow win an award? Because he was outstanding in his field!",
+    "What do you call fake spaghetti? An impasta!",
+    "Why did the bicycle fall over? Because it was two-tired!",
+    "Why can't you give Elsa a balloon? Because she'll let it go!",
+    "What do you call cheese that isn't yours? Nacho cheese!",
+    "Why did the tomato turn red? Because it saw the salad dressing!",
+    "Why did the math book look sad? Because it had too many problems!",
+    "Why do bees have sticky hair? Because they use honeycombs!",
+    "What do you call a bear with no teeth? A gummy bear!",
+    "Why did the golfer bring two pairs of pants? In case he got a hole in one!",
+    "Why did the chicken go to the séance? To get to the other side!",
+    "What did one ocean say to the other ocean? Nothing, they just waved!",
+    "Why was the computer cold? Because it forgot to close Windows!",
+    "Why did the cookie go to the hospital? Because he felt crummy!",
+    "Why did the scarecrow get a promotion? Because he was outstanding in his field!",
+    "What do you call a snowman in the summer? A puddle!",
+    "Why did the bicycle fall asleep? Because it was two-tired!",
+    "What do you call a fish with no eyes? Fsh!",
+    "Why did the coffee file a police report? It got mugged!",
+    "What do you call an alligator in a vest? An investigator!",
+    "Why did the apple stop in the middle of the road? Because it ran out of juice!",
+    "What do you call a dinosaur with an extensive vocabulary? A thesaurus!",
+    "Why did the banana go to the doctor? Because it wasn't peeling well!",
+    "What do you call a pile of cats? A meowtain!",
+    "Why did the chicken join a band? Because it had the drumsticks!",
+    "What do you call a lazy kangaroo? A pouch potato!",
+    "Why did the lion eat the tightrope walker? He wanted a well-balanced meal!",
+    "What do you call a bee that's having a bad hair day? A frisbee!",
+    "Why did the skeleton go to the party alone? Because he had no body to go with him!",
+    "What do you call a can opener that doesn't work? A can't opener!",
+    "Why did the cow go to space? To see the moooon!",
+    "What did the zero say to the eight? Nice belt!",
+    "Why did the spider go to the computer? To check his web site!",
+  ];
+
+  let jokeIndices = [];
+  let currentIndex = 0;
+  const favorites = new Set();
+
+  // Function to set theme
+  function setTheme(themeName) {
+    document.body.className = '';
+    document.body.classList.add('theme-' + themeName);
+  }
+
+  // Function to get today's joke index based on date
+  function getJokeOfTheDayIndex() {
+    const dateStr = new Date().toDateString(); // e.g., "Mon Sep 25 2023"
+    let hash = 0;
+    for (let i = 0; i < dateStr.length; i++) {
+      hash = dateStr.charCodeAt(i) + ((hash << 5) - hash);
+      hash |= 0; // Convert to 32bit integer
+    }
+    return Math.abs(hash) % jokes.length;
+  }
+
+  // Display the Joke of the Day
+  function displayJokeOfTheDay() {
+    const index = getJokeOfTheDayIndex();
+    const jokeText = jokes[index];
+    document.getElementById('joke-of-the-day').textContent = jokeText;
+  }
+
+  // Shuffle function
+  function shuffleArray(array) {
+    for (let i = array.length -1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i+1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+
+  function initializeJokeIndices() {
+    jokeIndices = Array.from(Array(jokes.length).keys());
+    shuffleArray(jokeIndices);
+    currentIndex = 0;
+  }
+
+  // Generate multiple jokes
+  function generateJokes() {
+    const container = document.getElementById('jokes-container');
+    container.innerHTML = '';
+    for (let i=0; i<3; i++) {
+      showJoke(container);
+    }
+  }
+
+  // Generate a single joke
+  function generateSingleJoke() {
+    const container = document.getElementById('jokes-container');
+    container.innerHTML = '';
+    showJoke(container);
+  }
+
+  // Show joke
+  function showJoke(container) {
+    if (currentIndex >= jokeIndices.length) {
+      initializeJokeIndices();
+    }
+    const jokeIdx = jokeIndices[currentIndex];
+    currentIndex++;
+    const jokeText = jokes[jokeIdx];
+
+    const jokeBox = document.createElement('div');
+    jokeBox.className = 'joke-box';
+
+    const textDiv = document.createElement('div');
+    textDiv.className = 'joke-text';
+    textDiv.textContent = jokeText;
+    jokeBox.appendChild(textDiv);
+
+    const btnGroup = document.createElement('div');
+    btnGroup.className = 'buttons-group';
+
+    const shareBtn = document.createElement('button');
+    shareBtn.textContent = 'Share';
+    shareBtn.onclick = () => {
+      navigator.clipboard.writeText(jokeText);
+      alert('Joke copied to clipboard!');
+    };
+    btnGroup.appendChild(shareBtn);
+
+    const favBtn = document.createElement('button');
+    favBtn.className = 'favorite-btn';
+    favBtn.innerHTML = favorites.has(jokeText) ? '★' : '☆';
+    favBtn.onclick = () => {
+      if (favorites.has(jokeText)) {
+        favorites.delete(jokeText);
+        favBtn.innerHTML = '☆';
+      } else {
+        favorites.add(jokeText);
+        favBtn.innerHTML = '★';
+      }
+      updateFavorites();
+    };
+    btnGroup.appendChild(favBtn);
+
+    jokeBox.appendChild(btnGroup);
+    container.appendChild(jokeBox);
+  }
+
+  // Update favorites list
+  function updateFavorites() {
+    const list = document.getElementById('favorites-list');
+    list.innerHTML = '';
+    favorites.forEach(joke => {
+      const li = document.createElement('li');
+      li.className = 'favorite-item';
+
+      const jokeSpan = document.createElement('span');
+      jokeSpan.textContent = joke;
+
+      const unfavBtn = document.createElement('button');
+      unfavBtn.className = 'unfavorite-btn';
+      unfavBtn.textContent = 'Unfavorite';
+
+      unfavBtn.onclick = () => {
+        favorites.delete(joke);
+        updateFavorites();
+        // Optional: update main star icons if displayed
+      };
+
+      li.appendChild(jokeSpan);
+      li.appendChild(unfavBtn);
+      list.appendChild(li);
+    });
+  }
+
+  // Add custom joke
+  function addCustomJoke() {
+    const input = document.getElementById('newJokeInput');
+    const newJoke = input.value.trim();
+    if (newJoke) {
+      jokes.push(newJoke);
+      input.value = '';
+      alert('Joke added!');
+      initializeJokeIndices();
+    } else {
+      alert('Please enter a joke!');
+    }
+  }
+
+  // Initialize everything
+  displayJokeOfTheDay();
+  initializeJokeIndices();
+
+</script>
+
+</body>
+</html>
